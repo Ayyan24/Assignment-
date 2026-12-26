@@ -1,0 +1,438 @@
+{
+  "info": {
+    "name": "SwiftRoute Logistics REST API",
+    "description": "Complete Postman collection for the SwiftRoute Logistics Startup REST API (Auth, Shipments, Public Tracking, Pricing Quote, Admin Analytics Aggregation, Rider Fleet & Dispatch, OTP Proof-of-Delivery, and COD Settlement Ledger).\n\nTip: Run 'Login Customer' and 'Login Admin' first — test scripts automatically save JWT tokens and created IDs into collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000", "type": "string" },
+    { "key": "customerToken", "value": "", "type": "string" },
+    { "key": "adminToken", "value": "", "type": "string" },
+    { "key": "shipmentId", "value": "", "type": "string" },
+    { "key": "trackingId", "value": "TRK-100101", "type": "string" },
+    { "key": "riderId", "value": "", "type": "string" },
+    { "key": "demoOtp", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health & Meta",
+      "item": [
+        {
+          "name": "API Root",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth (/api/auth)",
+      "item": [
+        {
+          "name": "Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('customerToken', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ali Raza\",\n  \"email\": \"ali.raza@example.com\",\n  \"password\": \"StrongPass@123\",\n  \"phone\": \"+92-300-9876543\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login Customer (Demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('customerToken', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@swiftroute.io\",\n  \"password\": \"Customer@1234\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login Admin (Demo)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) pm.collectionVariables.set('adminToken', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@swiftroute.io\",\n  \"password\": \"Admin@1234\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipments (/api/shipments)",
+      "item": [
+        {
+          "name": "Get Shipping Quote (Public)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weightKg\": 2.4,\n  \"deliveryType\": \"Express\",\n  \"senderCity\": \"Karachi\",\n  \"receiverCity\": \"Lahore\",\n  \"codEnabled\": true,\n  \"codAmount\": 5000\n}"
+            },
+            "url": "{{baseUrl}}/api/shipments/quote"
+          }
+        },
+        {
+          "name": "Track Parcel (Public)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/shipments/track/{{trackingId}}"
+          }
+        },
+        {
+          "name": "Create Shipment (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data) {",
+                  "  pm.collectionVariables.set('shipmentId', json.data._id);",
+                  "  pm.collectionVariables.set('trackingId', json.data.trackingId);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sender\": {\n    \"name\": \"Ayesha Khan\",\n    \"phone\": \"+92-321-4445566\",\n    \"city\": \"Karachi\",\n    \"address\": \"Plot 14-C, Clifton Block 5\"\n  },\n  \"receiver\": {\n    \"name\": \"Sara Ahmed\",\n    \"phone\": \"+92-300-5551122\",\n    \"city\": \"Lahore\",\n    \"address\": \"27-B Model Town Link Road\"\n  },\n  \"packageDetails\": {\n    \"category\": \"Electronics\",\n    \"weightKg\": 2.5,\n    \"deliveryType\": \"Express\"\n  },\n  \"cod\": {\n    \"enabled\": true,\n    \"amount\": 12000\n  },\n  \"price\": 1,\n  \"note\": \"Fragile — handle with care\"\n}"
+            },
+            "url": "{{baseUrl}}/api/shipments"
+          }
+        },
+        {
+          "name": "Get My Shipments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/my-shipments?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "my-shipments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "Pending", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Shipment by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{customerToken}}" }],
+            "url": "{{baseUrl}}/api/shipments/{{shipmentId}}"
+          }
+        },
+        {
+          "name": "Cancel Own Shipment (Pending only)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Customer rescheduled pickup\"\n}"
+            },
+            "url": "{{baseUrl}}/api/shipments/{{shipmentId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin (/api/admin)",
+      "item": [
+        {
+          "name": "Dashboard Stats (Aggregation)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/stats"
+          }
+        },
+        {
+          "name": "Get All Shipments (Filter/Search/Pagination)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/shipments?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "shipments"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "In Transit", "disabled": true },
+                { "key": "codStatus", "value": "Collected", "disabled": true },
+                { "key": "search", "value": "TRK-100", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Shipment Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.deliveryOtpMeta && json.deliveryOtpMeta.demoOtp) {",
+                  "  pm.collectionVariables.set('demoOtp', json.deliveryOtpMeta.demoOtp);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Out for Delivery\",\n  \"note\": \"Dispatched with local hub rider\",\n  \"location\": \"Lahore Hub\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/status"
+          }
+        },
+        {
+          "name": "Delete Shipment",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unique Features — Riders, OTP PoD & COD",
+      "item": [
+        {
+          "name": "Create Rider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data._id) pm.collectionVariables.set('riderId', json.data._id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Zeeshan Malik\",\n  \"phone\": \"+92-333-7788990\",\n  \"vehicleType\": \"Bike\",\n  \"vehicleNumber\": \"LHR-5512\",\n  \"city\": \"Lahore\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/riders"
+          }
+        },
+        {
+          "name": "List Riders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/riders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "riders"],
+              "query": [
+                { "key": "city", "value": "Lahore", "disabled": true },
+                { "key": "status", "value": "Available", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Rider",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Available\",\n  \"vehicleType\": \"Van\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/riders/{{riderId}}"
+          }
+        },
+        {
+          "name": "Assign Rider to Shipment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"riderId\": \"{{riderId}}\",\n  \"note\": \"Assigned for priority afternoon delivery\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/assign-rider"
+          }
+        },
+        {
+          "name": "Generate Delivery OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.demoOtp) pm.collectionVariables.set('demoOtp', json.data.demoOtp);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/generate-otp"
+          }
+        },
+        {
+          "name": "Verify Delivery OTP (PoD)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp\": \"{{demoOtp}}\",\n  \"note\": \"Handed over directly to recipient\",\n  \"location\": \"Lahore\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/verify-otp"
+          }
+        },
+        {
+          "name": "COD Pending & Collected Ledger",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/cod/pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "admin", "cod", "pending"],
+              "query": [
+                { "key": "status", "value": "Collected", "disabled": true },
+                { "key": "page", "value": "1", "disabled": true },
+                { "key": "limit", "value": "20", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Settle COD Payment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"settlementReference\": \"STL-2026-0142\",\n  \"note\": \"Bank transfer remitted to merchant account\"\n}"
+            },
+            "url": "{{baseUrl}}/api/admin/shipments/{{shipmentId}}/cod-settle"
+          }
+        }
+      ]
+    }
+  ]
+}

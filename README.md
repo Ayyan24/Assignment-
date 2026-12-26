@@ -2,7 +2,7 @@
 
 A production-style backend REST API for a logistics and parcel delivery startup built with **Node.js**, **Express.js**, and **MongoDB (Mongoose)** following a clean **MVC architecture**. Customers can register, estimate shipping quotes, book parcels (with optional Cash on Delivery), track shipments publicly without exposing personal data, and cancel pending bookings. Admins manage the entire delivery lifecycle, view real-time MongoDB aggregation analytics, dispatch riders, verify OTP Proof-of-Delivery, and settle COD payouts.
 
-> **Live API URL:** `<ADD_YOUR_RENDER_RAILWAY_OR_VERCEL_URL_HERE>`
+> **Live API URL:** [https://assignment-tan-three.vercel.app](https://assignment-tan-three.vercel.app)
 > **Postman Collection:** [postman/SwiftRoute_Logistics_API.postman_collection.json](postman/SwiftRoute_Logistics_API.postman_collection.json)
 
 ---
